@@ -1,6 +1,10 @@
 # Architecture
 
-Two files: `news.py` (collecting, ranking and the web server, standard library only) and `index.html` (the page).
+- `news.py`: collecting, ranking and the local web server, standard library only
+- `web/index.html`: the page
+- `app.py`: the same page on Streamlit
+
+On Streamlit, the page is a custom component. It sends your choices to `app.py`, which reruns and sends back the brief with the same request id. One collection is cached for 30 minutes and shared by all visitors, and refreshes on the next visit after that. Only the `web` folder is served to browsers.
 
 1. **Collect.** A background thread fetches every entry in `FEEDS` at startup and every 30 minutes. Articles are held in memory. A feed that fails keeps its last good articles and is named in the page footer.
 2. **Group.** `cluster` compares the words in headlines and summaries, giving rare words more weight, and merges articles about the same event. `SAME_STORY` sets how alike they must be.
@@ -10,7 +14,7 @@ Two files: `news.py` (collecting, ranking and the web server, standard library o
 
 ## Page
 
-`index.html` asks `/api/brief` for stories whenever a control changes. By topic or leaning, it draws one section per group; by trending or newest, one flat grid. Briefs over 15 stories show summaries only for lead stories. Story details and the ask box are native `<dialog>` side panels. Your choices are remembered in the browser.
+`web/index.html` asks for stories whenever a control changes. By topic or leaning, it draws one section per group; by trending or newest, one flat grid. Briefs over 15 stories show summaries only for lead stories. Story details and the ask box are native `<dialog>` side panels. Your choices are remembered in the browser.
 
 ## Safety
 

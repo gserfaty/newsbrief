@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 17:06 EST
+
+- Runs on Streamlit (`app.py`) with the same page, ready for Streamlit Community Cloud and a phone home screen.
+- Moved the page to `web/index.html`.
+
 ## 2027-01-01 16:54 EST
 
 - New design: a white topic board with a color for each topic. A 15-minute brief fits on one laptop screen.

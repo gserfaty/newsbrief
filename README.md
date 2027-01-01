@@ -8,7 +8,7 @@ A daily news brief that fits the time you have. Pick 5 to 60 minutes and it choo
 - Organizes by trending, topic, political leaning or newest
 - Shows only left, center or right outlets, or only stories both left and right covered
 - Checks its feeds every 30 minutes while running
-- Answers questions about the current brief using Claude
+- Answers questions about the current brief using Claude (local version only)
 
 ## Run it
 
@@ -22,6 +22,18 @@ Then open http://localhost:8765. The ask box also needs the [Claude Code](https:
 
 Check the logic with `python3 news.py test`.
 
+## Put it online and on your phone
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and choose **Create app**.
+2. Pick the `gserfaty/newsbrief` repo, branch `main`, main file `app.py`. No secrets are needed.
+3. On your phone, open the app's address with `/?embed=true` on the end, then choose **Add to Home Screen** from the browser's share or menu button.
+
+To run that version on your computer first:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/streamlit run app.py
+```
+
 ## Change it
 
 Feeds, outlet leanings, refresh interval and reading speed are all at the top of `news.py`. To see fewer stories for the same time, raise `PAUSE_MIN`.
@@ -29,7 +41,8 @@ Feeds, outlet leanings, refresh interval and reading speed are all at the top of
 ## Limits
 
 - X (Twitter) is not connected. It needs a paid API key.
-- It runs on your own computer only. Phone use needs hosting and a login first.
+- On Streamlit's free hosting, the app sleeps when nobody uses it for a while and takes a moment to wake.
+- Ask Claude is hidden on Streamlit, because it uses the Claude command on your own computer.
 - Leanings are rough labels for each outlet, not for each article.
 - Reading times are estimates. Articles to open are given 1 to 5 minutes each, depending on your time, not their real length.
 

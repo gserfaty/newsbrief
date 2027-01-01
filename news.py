@@ -291,6 +291,15 @@ def choices(q):
     return minutes, topics, lean, sort
 
 
+def failed_outlets():
+    return sorted({f[0] for f in FEEDS if f[4] in failed})
+
+
+def payload(all_stories, when_updated, failures, args):
+    """What the page needs to draw one brief."""
+    return {"updated": when_updated, "stories": brief(all_stories, *args), "feeds": len(FEEDS), "failed": failures}
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, kind="application/json"):
         body = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -309,14 +318,13 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.send(403, {"error": "local only"})
         if url.path == "/":
-            return self.send(200, Path(__file__).with_name("index.html").read_bytes(), "text/html")
+            return self.send(200, (Path(__file__).parent / "web" / "index.html").read_bytes(), "text/html")
         if url.path == "/api/brief":
             try:
                 args = choices({k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()})
             except ValueError:
                 return self.send(400, {"error": "bad choice"})
-            return self.send(200, {"updated": updated, "topics": TOPICS, "stories": brief(stories, *args),
-                                   "feeds": len(FEEDS), "failed": sorted({f[0] for f in FEEDS if f[4] in failed})})
+            return self.send(200, payload(stories, updated, failed_outlets(), args))
         self.send(404, {"error": "not found"})
 
     def do_POST(self):

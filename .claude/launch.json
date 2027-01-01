@@ -1,1 +1,28 @@
-{"version":"0.0.1","configurations":[{"name":"news","runtimeExecutable":"python3","runtimeArgs":["news.py"],"port":8765}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "news",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "news.py"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "streamlit",
+      "runtimeExecutable": ".venv/bin/streamlit",
+      "runtimeArgs": [
+        "run",
+        "app.py",
+        "--server.port",
+        "8501",
+        "--server.headless",
+        "true",
+        "--server.address",
+        "127.0.0.1"
+      ],
+      "port": 8501
+    }
+  ]
+}

@@ -1,3 +1,6 @@
 __pycache__/
 .DS_Store
 .claude/settings.local.json
+.venv/
+layout-ideas.html
+.streamlit/secrets.toml
