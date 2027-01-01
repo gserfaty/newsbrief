@@ -122,7 +122,7 @@ const side = lean => el("span", {className: lean || "", textContent: SIDES[lean]
 
 function card(s) {
   const a = s.lead, meta = el("div", {className: "meta"});
-  if (s.full) meta.append(el("strong", {textContent: "Worth opening, about 4 min"}), " · ");
+  if (s.full) meta.append(el("strong", {textContent: `${s.full < 3 ? "Worth a skim" : "Worth opening"}, about ${s.full} min`}), " · ");
   meta.append(TOPICS[s.topic], " · ", a.outlet);
   if (a.lean) meta.append(" (", side(a.lean), ")");
   meta.append(" · ", ago(a.time));
@@ -149,10 +149,10 @@ async function load() {
 
   const total = Math.round(d.stories.reduce((n, s) => n + s.cost, 0)), full = d.stories.filter(s => s.full).length;
   $("#status").replaceChildren(el("span", {textContent: `${d.stories.length} ${d.stories.length === 1 ? "story" : "stories"}, about ${Math.max(total, d.stories.length ? 1 : 0)} min`}),
-    ...(full ? [el("span", {textContent: `${full} worth opening`})] : []), el("span", {textContent: "Updated " + ago(d.updated)}));
+    ...(full ? [el("span", {textContent: `${full} to open`})] : []), el("span", {textContent: "Updated " + ago(d.updated)}));
   for (const id in TOPICS) {
     const m = d.stories.filter(s => s.topic === id).reduce((n, s) => n + s.cost, 0);
-    $("#t-" + id).textContent = m ? Math.max(1, Math.round(m)) + " min" : "";
+    $("#t-" + id).textContent = m ? Math.max(.5, Math.round(m * 2) / 2) + " min" : "";
   }
   const box = $("#stories"); box.replaceChildren();
   let group;

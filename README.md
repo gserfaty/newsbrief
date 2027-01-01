@@ -2,6 +2,7 @@
 
 A daily news brief that fits the time you have. Pick 5 to 60 minutes and it chooses how many stories to show across world news, US politics, tech and business, AI research, the economy and sports.
 
+- Splits your time equally across the topics you pick
 - Merges coverage of the same event, so you can compare headlines across outlets
 - Organizes by trending, topic, political leaning or newest
 - Shows only left, center or right outlets, or only stories both left and right covered
@@ -29,6 +30,6 @@ Feeds, outlet leanings, refresh interval and reading speed are all at the top of
 - X (Twitter) is not connected. It needs a paid API key.
 - It runs on your own computer only. Phone use needs hosting and a login first.
 - Leanings are rough labels for each outlet, not for each article.
-- Reading times are estimates. Every full article counts as 4 minutes.
+- Reading times are estimates. Articles to open are given 1 to 5 minutes each, depending on your time, not their real length.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and [CHANGELOG.md](CHANGELOG.md) for history.

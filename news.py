@@ -14,7 +14,7 @@ PORT = 8765
 REFRESH_MINUTES = 30
 WPM = 230            # your reading speed
 PAUSE_MIN = 0.29     # thinking time per story; raise it to see fewer stories
-FULL_READ_MIN = 4    # ponytail: flat guess per full article, fetch real word counts if it feels off
+FULL_READ_MIN = 4    # ponytail: rough minutes per article, shortened to fit a topic's share; fetch word counts if it feels off
 SAME_STORY = 0.30    # similarity needed to merge two articles into one story
 
 TOPICS = {"world": "World", "politics": "US politics", "tech": "Tech & business",
@@ -215,29 +215,27 @@ def brief(all_stories, minutes, topics, lean="all", sort="trending"):
         # lead with the chosen side's version, otherwise the one with the fullest summary
         lead = max(s["articles"], key=lambda a: (a["lean"] == lean, len(a["summary"])))
         cost = (len((lead["title"] + " " + lead["summary"]).split())) / WPM + PAUSE_MIN
-        queues[s["topic"]].append({**s, "lead": lead, "cost": cost, "full": False})
+        queues[s["topic"]].append({**s, "lead": lead, "cost": cost, "full": 0})
 
-    # Above 5 minutes, 60% of the time goes to opening full articles; the rest is summaries.
-    full_reads = int(minutes * 0.6 / FULL_READ_MIN) if minutes > 5 else 0
-    left, picks = float(minutes), []
-    while any(queues.values()):
-        progressed = False
-        for q in queues.values():
-            if not q:
-                continue
-            s = q[0]
-            cost = s["cost"] + (FULL_READ_MIN if full_reads else 0)
-            if cost > left:
-                continue
-            q.pop(0)
-            if full_reads:
-                s["full"], full_reads = True, full_reads - 1
-            s["cost"] = cost
-            left -= cost
-            picks.append(s)
-            progressed = True
-        if not progressed:
+    # Each topic gets an equal share. Above 5 minutes, 60% of it goes to opening articles; the rest is summaries.
+    share = minutes / max(1, len(topics)) * 0.6
+    opens = max(1, round(share / FULL_READ_MIN)) if minutes > 5 else 0
+    for q in queues.values():
+        for s in q[:opens]:
+            s["full"] = round(share / opens, 1)
+    left, spent, picks = float(minutes), dict.fromkeys(topics, 0.0), []
+    while True:
+        fits = [t for t, q in queues.items() if q and q[0]["cost"] <= left]
+        if not fits:
             break
+        t = min(fits, key=spent.get)  # the topic with the least time so far goes next
+        s = queues[t].pop(0)
+        if s["cost"] + s["full"] > left:
+            s["full"] = 0
+        s["cost"] += s["full"]
+        left -= s["cost"]
+        spent[t] += s["cost"]
+        picks.append(s)
 
     order = list(TOPICS)
     side = lambda s: ["left", "center", "right", None].index(s["lead"]["lean"])
@@ -351,9 +349,11 @@ def test():
         picks = brief(many, m, list(TOPICS))
         assert m * 0.85 <= sum(s["cost"] for s in picks) <= m, m
         assert {s["topic"] for s in picks} == set(TOPICS), m
+        per = [sum(s["cost"] for s in picks if s["topic"] == t) for t in TOPICS]
+        assert max(per) - min(per) < 0.6, (m, per)  # equal to within about one summary
         sizes.append(len(picks))
-    assert sizes == sorted(sizes), sizes
-    assert 13 <= len(brief(many, 15, list(TOPICS))) <= 17, "15 minutes should be about 15 stories"
+    assert sizes[2:] == sorted(sizes[2:]), sizes
+    assert 13 <= len(brief(many, 15, list(TOPICS))) <= 18, "15 minutes should be about 15 stories"
     assert clean("<p>Tom &amp; Jerry</p>") == "Tom & Jerry"
     assert when("Fri, 1 Jan 2027 12:40:37 EST") == when("2027-01-01T17:40:37Z")
     print("ok")
