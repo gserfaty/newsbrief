@@ -8,6 +8,10 @@ Two files: `news.py` (collecting, ranking and the web server, standard library o
 4. **Budget.** `brief` splits the minutes equally: the topic with the least time so far always gets the next story. Above 5 minutes, 60% of each topic's share goes to articles to open, with the time for each sized to fit. If a topic runs out of stories, the others use its time. AI research alternates news with papers; `AI_NEWS` decides which tech headlines count as AI. Each summary costs its reading time plus `PAUSE_MIN`.
 5. **Ask.** `ask` sends the current brief and the question to the `claude` command.
 
+## Page
+
+`index.html` asks `/api/brief` for stories whenever a control changes. By topic or leaning, it draws one section per group; by trending or newest, one flat grid. Briefs over 15 stories show summaries only for lead stories. Story details and the ask box are native `<dialog>` side panels. Your choices are remembered in the browser.
+
 ## Safety
 
 - The server listens on 127.0.0.1 and rejects other Host headers. Questions must be sent as JSON, so other websites can't submit them.

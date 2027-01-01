@@ -3,7 +3,8 @@
 A daily news brief that fits the time you have. Pick 5 to 60 minutes and it chooses how many stories to show across world news, US politics, tech and business, AI research, the economy and sports.
 
 - Splits your time equally across the topics you pick
-- Merges coverage of the same event, so you can compare headlines across outlets
+- Shows every topic on one board, sized to avoid scrolling
+- Merges coverage of the same event: click a story to compare left, center and right headlines
 - Organizes by trending, topic, political leaning or newest
 - Shows only left, center or right outlets, or only stories both left and right covered
 - Checks its feeds every 30 minutes while running

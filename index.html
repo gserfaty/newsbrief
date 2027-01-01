@@ -4,106 +4,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>News brief</title>
 <style>
-:root { color-scheme: light dark;
-  --bg: light-dark(#f3f6f5, #111816); --card: light-dark(#fff, #1a2320); --ink: light-dark(#14211d, #e6eeea);
-  --soft: light-dark(#55645e, #9db0a8); --line: light-dark(#d5deda, #2e3b36); --accent: light-dark(#0b6b4f, #63d2a8);
-  --on-accent: light-dark(#fff, #0d1a15);
-  --left: light-dark(#1f5fae, #8ab8f5); --center: light-dark(#5f6670, #b3bac4); --right: light-dark(#b3372f, #f39a92); }
+:root { color-scheme: light; --ink: #15181d; --soft: #5b626d; --line: #e1e4e9; --accent: #1746d1;
+  --left: #1f5fae; --center: #636a75; --right: #b3372f; --unrated: #15181d;
+  --world: #1746d1; --politics: #8a2c9c; --tech: #00707a; --ai: #b24300; --economy: #22713a; --sports: #b0184a; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
-.page { max-width: 1080px; margin: auto; padding: 24px 16px 64px; display: grid; gap: 32px; }
-@media (min-width: 860px) {
-  .page { grid-template-columns: 300px 1fr; padding: 40px 24px; gap: 56px; }
-  aside { position: sticky; top: 32px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; }
-}
-h1 { font-size: 28px; line-height: 1.15; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
-fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
-legend, .label { font-size: 14px; color: var(--soft); padding: 0; margin-bottom: 6px; display: block; }
-.times { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
-.times label, .topics label { position: relative; cursor: pointer; }
-.times input, .topics input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-.times span { display: block; text-align: center; padding: 11px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.times input:checked + span { background: var(--accent); color: var(--on-accent); }
-.topics { display: flex; flex-wrap: wrap; gap: 8px; }
-.topics span { display: block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--soft); font-size: 15px; }
-.topics input:checked + span { background: var(--card); border-color: var(--accent); color: var(--ink); }
-.topics b { font-weight: 400; color: var(--soft); margin-left: 4px; font-size: 13px; }
-input:focus-visible + span, :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.times input:focus-visible + span { outline-offset: -5px; outline-color: var(--ink); }
-.selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
-select, textarea, button { font: inherit; color: inherit; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-button { background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; cursor: pointer; }
+body { margin: 0; background: #fff; color: var(--ink); font: 14px/1.4 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, select, textarea { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button, select { cursor: pointer; }
+button:hover, select:hover { border-color: var(--soft); }
 button:disabled { opacity: .55; cursor: default; }
-summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
-#ask textarea { resize: vertical; margin: 8px 0; display: block; }
-#answer { white-space: pre-wrap; font-size: 15px; margin: 12px 0 0; }
-#status { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--soft); font-size: 15px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-#fresh { margin: 12px 0 0; }
-h2 { font-size: 15px; font-weight: 600; color: var(--accent); margin: 32px 0 0; }
-article { padding: 20px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-article h3 { margin: 2px 0 4px; font-size: 18px; line-height: 1.3; font-weight: 600; }
-article.full h3 { font-size: 24px; line-height: 1.2; }
-article h3 a { color: inherit; text-decoration: none; }
-article h3 a:hover { text-decoration: underline; }
-article p { margin: 0 0 8px; max-width: 66ch; }
-.meta, .cover { font-size: 14px; color: var(--soft); }
-.meta strong { color: var(--accent); font-weight: 600; }
-.cover summary { font-weight: 400; }
-.cover ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.cover li { padding: 6px 0; }
-.cover a { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.soft { color: var(--soft); font-size: 12.5px; }
 .left { color: var(--left); } .center { color: var(--center); } .right { color: var(--right); }
-.empty { padding: 32px 0; max-width: 50ch; }
-footer { font-size: 14px; color: var(--soft); margin-top: 24px; }
+
+#bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; font-weight: 600; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#times { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+#times label { position: relative; }
+#times input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#times span { display: block; min-width: 38px; padding: 6px 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+#times input:checked + span { background: var(--accent); color: #fff; }
+#times input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -3px; }
+#topicmenu { position: relative; }
+#topicmenu summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+#topicmenu summary::-webkit-details-marker { display: none; }
+#topicmenu summary::after { content: " ▾"; color: var(--soft); }
+#topicmenu fieldset { position: absolute; top: calc(100% + 4px); left: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 6px 20px #15181d22; white-space: nowrap; }
+#topicmenu label { display: flex; gap: 8px; align-items: center; padding: 7px 10px; cursor: pointer; border-radius: 4px; }
+#topicmenu label:hover { background: #f3f5f8; }
+#status { margin-left: auto; }
+
+main { padding: 0 16px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
+section { border-top: 3px solid var(--t); margin-top: 14px; padding: 8px 0 12px; min-width: 0; }
+h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; color: var(--t); font-size: 14px; font-weight: 600; }
+h2 .soft { font-weight: 400; }
+article { overflow-wrap: anywhere; }
+article + article { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 7px; }
+h3 { font-size: 14.5px; line-height: 1.3; font-weight: 600; }
+.lead h3 { font-size: 18px; line-height: 1.22; }
+article p { color: #353b45; margin: 2px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.lead p { -webkit-line-clamp: 4; margin: 4px 0; }
+.brisk article:not(.lead) p { display: none; }  /* longer briefs: headlines only below the lead */
+.open { color: var(--t); font-weight: 600; }
+/* trending and newest: one flat list across the page */
+main.flat article { border-top: 3px solid var(--t); margin-top: 14px; padding: 8px 0 4px; }
+.flat .name { color: var(--t); font-weight: 600; }
+.message { grid-column: 1 / -1; padding: 32px 0; font-size: 16px; }
+footer { padding: 12px 16px 24px; }
+
+dialog { margin: 0 0 0 auto; width: min(560px, 100vw); height: 100dvh; max-height: none; max-width: none; border: 0; border-left: 1px solid var(--line); padding: 20px 24px 32px; color: var(--ink); overflow-wrap: anywhere; }
+dialog::backdrop { background: #15181d40; }
+dialog .close { float: right; margin: -4px 0 8px 12px; }
+dialog h2 { display: block; color: var(--ink); font-size: 24px; line-height: 1.18; margin: 6px 0 10px; }
+dialog p { font-size: 16px; line-height: 1.5; }
+dialog .primary { display: inline-block; border-radius: 6px; padding: 8px 14px; margin: 14px 0 24px; }
+.sides { display: grid; gap: 18px; }
+.sides h4 { border-bottom: 2px solid; padding-bottom: 3px; margin-bottom: 8px; }
+.sides li { margin-bottom: 8px; }
+#ask textarea { display: block; width: 100%; resize: vertical; margin-top: 6px; font-size: 16px; }
+#answer { white-space: pre-wrap; }
+
+@media (max-width: 980px) { main { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  main { grid-template-columns: 1fr; }
+  #bar { position: static; }
+  #times { order: -1; width: 100%; } #times label { flex: 1; } #times span, #bar select, #topicmenu summary, #bar button { padding-block: 9px; }
+  h1 { display: none; } #status { margin-left: 0; }
+  article h3 a { display: block; padding: 3px 0; }
+}
 </style>
 
-<div class="page">
-  <aside>
-    <form id="controls">
-      <h1>How long do you have?</h1>
-      <fieldset><legend>Minutes</legend><div class="times" id="times"></div></fieldset>
-      <fieldset><legend>Topics</legend><div class="topics" id="topics"></div></fieldset>
-      <div class="selects">
-        <label><span class="label">Organize by</span><select name="sort">
-          <option value="trending">Trending</option><option value="topic">Topic</option>
-          <option value="lean">Political leaning</option><option value="newest">Newest</option></select></label>
-        <label><span class="label">Coverage from</span><select name="lean">
-          <option value="all">All outlets</option><option value="left">Left</option><option value="center">Center</option>
-          <option value="right">Right</option><option value="both">Left and right</option></select></label>
-      </div>
-    </form>
-    <details id="ask"><summary>Ask about this brief</summary>
-      <form><label class="label" for="q">Your question</label>
-        <textarea id="q" rows="3" maxlength="1000" required placeholder="How do left and right outlets differ on the top story?"></textarea>
-        <button>Ask Claude</button></form>
-      <p id="answer" role="status"></p>
-    </details>
-  </aside>
-  <main>
-    <div id="status" role="status">Collecting today's news…</div>
-    <button id="fresh" hidden>Show newer stories</button>
-    <div id="stories"></div>
-    <footer id="foot"></footer>
-  </main>
-</div>
+<form id="bar">
+  <h1>News brief</h1>
+  <fieldset id="times" aria-label="Minutes to read"></fieldset>
+  <details id="topicmenu"><summary>Topics</summary><fieldset aria-label="Topics"></fieldset></details>
+  <select name="sort" aria-label="Organize by">
+    <option value="topic">By topic</option><option value="trending">By trending</option>
+    <option value="lean">By political leaning</option><option value="newest">By newest</option></select>
+  <select name="lean" aria-label="Coverage from">
+    <option value="all">All outlets</option><option value="left">Left outlets</option><option value="center">Center outlets</option>
+    <option value="right">Right outlets</option><option value="both">Left and right both</option></select>
+  <button type="button" id="askopen">Ask Claude</button>
+  <button type="button" id="fresh" class="primary" hidden>Show newer stories</button>
+  <span id="status" class="soft" role="status"></span>
+</form>
+<main><p class="message">Collecting today's news…</p></main>
+<footer id="foot" class="soft"></footer>
+
+<dialog id="story" aria-labelledby="storytitle"><button class="close">Close</button><div></div></dialog>
+<dialog id="ask" aria-labelledby="asktitle"><button class="close">Close</button>
+  <h2 id="asktitle">Ask about this brief</h2>
+  <form><label for="q">Your question</label>
+    <textarea id="q" rows="3" maxlength="1000" required placeholder="How do left and right outlets differ on the top story?"></textarea>
+    <button class="primary">Ask Claude</button></form>
+  <p id="answer" role="status"></p>
+</dialog>
 
 <script>
 const $ = s => document.querySelector(s);
 const TOPICS = {world: "World", politics: "US politics", tech: "Tech & business", ai: "AI research", economy: "Economy", sports: "Sports"};
 const SIDES = {left: "Left", center: "Center", right: "Right", null: "Not rated"};
-const form = $("#controls");
+const form = $("#bar");
 let shown = 0, request = 0;
 
 // Everything from feeds goes in as text, never as HTML.
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function tint(e, color) { e.style.setProperty("--t", `var(--${color})`); return e; }
 
 let saved = {};
-try { saved = JSON.parse(localStorage.brief || "{}"); } catch {}
+try { saved = JSON.parse(localStorage.board || "{}"); } catch {}
 for (const m of [5, 10, 15, 30, 45, 60])
-  $("#times").append(el("label", {}, el("input", {type: "radio", name: "minutes", value: m, checked: m == (saved.minutes || 15)}), el("span", {textContent: m})));
+  $("#times").append(el("label", {}, el("input", {type: "radio", name: "minutes", value: m, ariaLabel: m + " minutes", checked: m == (saved.minutes || 15)}), el("span", {textContent: m})));
 for (const [id, name] of Object.entries(TOPICS))
-  $("#topics").append(el("label", {}, el("input", {type: "checkbox", name: "topics", value: id, checked: !saved.topics || saved.topics.split(",").includes(id)}),
-    el("span", {}, name, el("b", {id: "t-" + id}))));
+  $("#topicmenu fieldset").append(el("label", {}, el("input", {type: "checkbox", name: "topics", value: id, checked: saved.topics == null || saved.topics.split(",").includes(id)}), name));
 if (saved.sort) form.sort.value = saved.sort;
 if (saved.lean) form.lean.value = saved.lean;
 
@@ -117,29 +136,54 @@ function ago(t) {
   const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60));
   return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : Math.round(m / 1440) + (m < 2160 ? " day ago" : " days ago");
 }
-const link = a => el("a", {href: a.url, target: "_blank", rel: "noopener noreferrer", textContent: a.title});
+const outbound = (a, text, className = "") => el("a", {href: a.url, target: "_blank", rel: "noopener noreferrer", textContent: text, className});
 const side = lean => el("span", {className: lean || "", textContent: SIDES[lean]});
+const count = n => `${n} ${n === 1 ? "story" : "stories"}`;
+const halves = ss => Math.max(.5, Math.round(ss.reduce((n, s) => n + s.cost, 0) * 2) / 2) + " min";
 
-function card(s) {
-  const a = s.lead, meta = el("div", {className: "meta"});
-  if (s.full) meta.append(el("strong", {textContent: `${s.full < 3 ? "Worth a skim" : "Worth opening"}, about ${s.full} min`}), " · ");
-  meta.append(TOPICS[s.topic], " · ", a.outlet);
-  if (a.lean) meta.append(" (", side(a.lean), ")");
-  meta.append(" · ", ago(a.time));
-  const out = el("article", {className: s.full ? "full" : ""}, meta, el("h3", {}, link(a)));
-  if (a.summary) out.append(el("p", {textContent: a.summary}));
-  if (s.articles.length > 1) {
-    const list = el("ul");
-    for (const o of s.articles) if (o !== a && o.url !== a.url) list.append(el("li", {}, o.outlet, " (", side(o.lean), "): ", link(o)));
-    const n = list.children.length;
-    out.append(el("details", {className: "cover"}, el("summary", {textContent: `Compare ${n} other outlet${n > 1 ? "s" : ""}`}), list));
+function meta(s, topic) {
+  const a = s.lead, m = el("div", {className: "soft"});
+  if (topic) m.append(el("span", {className: "name", textContent: TOPICS[s.topic]}), " · ");
+  if (s.full) m.append(el("span", {className: "open", textContent: `${s.full < 3 ? "Skim" : "Open"}, ${s.full} min`}), " · ");
+  m.append(a.outlet);
+  if (a.lean) m.append(" (", side(a.lean), ")");
+  if (s.articles.length > 1) m.append(` +${s.articles.length - 1} more`);
+  m.append(" · ", ago(a.time));
+  return m;
+}
+
+function card(s, lead, topic) {
+  const a = outbound(s.lead, s.lead.title);
+  a.onclick = e => { if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openStory(s); } };  // modified clicks go to the article
+  return tint(el("article", {className: lead ? "lead" : ""}, el("h3", {}, a), ...(s.lead.summary ? [el("p", {textContent: s.lead.summary})] : []), meta(s, topic)), s.topic);
+}
+
+function openStory(s) {
+  const sides = el("div", {className: "sides"});
+  for (const k of ["left", "center", "right", null]) {
+    const arts = s.articles.filter(a => a.lean === k);
+    if (!arts.length && (k === null || !s.articles.some(a => a.lean))) continue;
+    sides.append(el("div", {}, el("h4", {className: k || "", textContent: SIDES[k]}), el("ul", {}, ...(arts.length
+      ? arts.map(a => el("li", {}, el("div", {className: "soft", textContent: a.outlet}), outbound(a, a.title)))
+      : [el("li", {className: "soft", textContent: "No coverage found in these feeds"})]))));
   }
-  return out;
+  $("#story div").replaceChildren(tint(meta(s, true), s.topic), el("h2", {id: "storytitle", textContent: s.lead.title}),
+    el("p", {textContent: s.lead.summary}), outbound(s.lead, "Read at " + s.lead.outlet, "primary"), sides);
+  $("#story").showModal();
+  $("#story").scrollTop = 0;
+}
+
+function section(name, color, stories, topic) {
+  const sorted = [...stories].sort((a, b) => !!b.full - !!a.full);  // the one to open leads
+  return tint(el("section", {}, el("h2", {}, name, el("span", {className: "soft", textContent: stories.length ? `${count(stories.length)}, ${halves(stories)}` : ""})),
+    ...(stories.length ? sorted.map((s, i) => card(s, !i, topic)) : [el("p", {className: "soft", textContent: "No stories match right now."})])), color);
 }
 
 async function load() {
-  const mine = ++request, c = choices();
-  try { localStorage.brief = JSON.stringify(c); } catch {}
+  const mine = ++request, c = choices(), main = $("main");
+  try { localStorage.board = JSON.stringify(c); } catch {}
+  const picked = c.topics ? c.topics.split(",") : [];
+  $("#topicmenu summary").textContent = picked.length === 6 ? "All topics" : picked.length === 1 ? TOPICS[picked[0]] : `${picked.length} topics`;
   let d;
   try { d = await getBrief(); }
   catch { if (mine === request) $("#status").textContent = "Can't reach the news server. Start it with python3 news.py, then reload."; return; }
@@ -147,22 +191,14 @@ async function load() {
   if (!d.updated) return setTimeout(load, 1500);  // first collection still running
   shown = d.updated; $("#fresh").hidden = true;
 
-  const total = Math.round(d.stories.reduce((n, s) => n + s.cost, 0)), full = d.stories.filter(s => s.full).length;
-  $("#status").replaceChildren(el("span", {textContent: `${d.stories.length} ${d.stories.length === 1 ? "story" : "stories"}, about ${Math.max(total, d.stories.length ? 1 : 0)} min`}),
-    ...(full ? [el("span", {textContent: `${full} to open`})] : []), el("span", {textContent: "Updated " + ago(d.updated)}));
-  for (const id in TOPICS) {
-    const m = d.stories.filter(s => s.topic === id).reduce((n, s) => n + s.cost, 0);
-    $("#t-" + id).textContent = m ? Math.max(.5, Math.round(m * 2) / 2) + " min" : "";
-  }
-  const box = $("#stories"); box.replaceChildren();
-  let group;
-  for (const s of d.stories) {
-    const g = c.sort === "topic" ? TOPICS[s.topic] : c.sort === "lean" ? SIDES[s.lead.lean] : null;
-    if (g && g !== group) box.append(el("h2", {textContent: group = g}));
-    box.append(card(s));
-  }
-  if (!d.stories.length) box.append(el("p", {className: "empty", textContent: c.topics
-    ? "No stories match. Try “All outlets” or add a topic." : "Pick at least one topic to fill your brief."}));
+  const ss = d.stories, flat = c.sort === "trending" || c.sort === "newest";
+  $("#status").textContent = (ss.length ? `${count(ss.length)}, about ${Math.max(1, Math.round(ss.reduce((n, s) => n + s.cost, 0)))} min · ` : "") + "Updated " + ago(d.updated);
+  main.className = (flat ? "flat " : "") + (ss.length > 15 ? "brisk" : "");
+  if (!ss.length) main.replaceChildren(el("p", {className: "message", textContent: picked.length ? "No stories match. Try “All outlets” or add a topic." : "Pick at least one topic to fill your brief."}));
+  else if (flat) main.replaceChildren(...ss.map(s => card(s, s.full, true)));
+  else if (c.sort === "lean") main.replaceChildren(...["left", "center", "right", null].map(k => [k, ss.filter(s => s.lead.lean === k)])
+    .filter(([, x]) => x.length).map(([k, x]) => section(SIDES[k], k || "unrated", x, true)));
+  else main.replaceChildren(...picked.map(t => section(TOPICS[t], t, ss.filter(s => s.topic === t))));
   $("#foot").textContent = `Collected from ${d.feeds} feeds every 30 minutes. Leanings are rough labels for each outlet, not for each article.`
     + (d.failed.length ? ` Not responding right now: ${d.failed.join(", ")}.` : "");
 }
@@ -170,12 +206,19 @@ async function load() {
 form.addEventListener("change", load);
 form.addEventListener("submit", e => e.preventDefault());
 $("#fresh").onclick = () => { load(); scrollTo(0, 0); };
+$("#askopen").onclick = () => $("#ask").showModal();
+for (const d of document.querySelectorAll("dialog")) {
+  d.querySelector(".close").onclick = () => d.close();
+  d.addEventListener("click", e => { if (e.target === d && e.clientX < d.getBoundingClientRect().left) d.close(); });
+}
+document.addEventListener("click", e => { if (!$("#topicmenu").contains(e.target)) $("#topicmenu").open = false; });
+$("#topicmenu").addEventListener("keydown", e => { if (e.key === "Escape") { $("#topicmenu").open = false; $("#topicmenu summary").focus(); } });
 // Offer new stories instead of moving the page while you read.
 setInterval(() => getBrief().then(d => { if (shown && d.updated > shown) $("#fresh").hidden = false; }).catch(() => {}), 60000);
 
 $("#ask form").addEventListener("submit", async e => {
   e.preventDefault();
-  const b = $("#ask button"), out = $("#answer");
+  const b = $("#ask form button"), out = $("#answer");
   b.disabled = true; out.textContent = "Reading your brief…";
   try {
     const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({...choices(), question: $("#q").value})});

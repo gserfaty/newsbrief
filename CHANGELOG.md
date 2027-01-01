@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 16:54 EST
+
+- New design: a white topic board with a color for each topic. A 15-minute brief fits on one laptop screen.
+- Clicking a story opens a side panel with its summary and left, center and right coverage.
+- Controls moved into one bar at the top. Organizing by topic is now the default.
+
 ## 2027-01-01 16:48 EST
 
 - AI research now alternates company and lab news with papers. AI stories from tech outlets are filed there instead of under Tech & business.
