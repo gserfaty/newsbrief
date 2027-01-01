@@ -22,6 +22,10 @@ button:disabled { opacity: .55; cursor: default; }
 .soft { color: var(--soft); font-size: 12.5px; }
 .left { color: var(--left); } .center { color: var(--center); } .right { color: var(--right); }
 
+/* Streamlit turns off scrolling for the frame, so there the body scrolls itself. */
+.hosted { height: 100%; overflow: hidden; }
+.hosted body { height: 100%; overflow-y: auto; }
+
 #bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
 h1 { font-size: 17px; font-weight: 600; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -145,6 +149,7 @@ function getBrief() {
   });
 }
 if (hosted) {
+  document.documentElement.className = "hosted";
   addEventListener("message", e => {
     const d = e.source === parent && e.data.type === "streamlit:render" && e.data.args.data;
     if (d && waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); }
@@ -227,7 +232,7 @@ async function load() {
 
 form.addEventListener("change", load);
 form.addEventListener("submit", e => e.preventDefault());
-$("#fresh").onclick = () => { load(); scrollTo(0, 0); };
+$("#fresh").onclick = () => { load(); document.body.scrollTop = 0; scrollTo(0, 0); };
 $("#askopen").onclick = () => $("#ask").showModal();
 for (const d of document.querySelectorAll("dialog")) {
   d.querySelector(".close").onclick = () => d.close();

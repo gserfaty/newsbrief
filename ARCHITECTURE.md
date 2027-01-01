@@ -4,7 +4,7 @@
 - `web/index.html`: the page
 - `app.py`: the same page on Streamlit
 
-On Streamlit, the page is a custom component. It sends your choices to `app.py`, which reruns and sends back the brief with the same request id. One collection is cached for 30 minutes and shared by all visitors, and refreshes on the next visit after that. Only the `web` folder is served to browsers.
+On Streamlit, the page is a custom component. It sends your choices to `app.py`, which reruns and sends back the brief with the same request id. One collection is cached for 30 minutes and shared by all visitors, and refreshes on the next visit after that. Only the `web` folder is served to browsers. Streamlit turns off scrolling for the frame, so the page's body scrolls itself there.
 
 1. **Collect.** A background thread fetches every entry in `FEEDS` at startup and every 30 minutes. Articles are held in memory. A feed that fails keeps its last good articles and is named in the page footer.
 2. **Group.** `cluster` compares the words in headlines and summaries, giving rare words more weight, and merges articles about the same event. `SAME_STORY` sets how alike they must be.

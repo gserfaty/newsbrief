@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 17:18 EST
+
+- Fixed: longer briefs could not be scrolled on Streamlit, which hid AI research, Economy and Sports.
+
 ## 2027-01-01 17:06 EST
 
 - Runs on Streamlit (`app.py`) with the same page, ready for Streamlit Community Cloud and a phone home screen.
