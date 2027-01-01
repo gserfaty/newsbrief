@@ -6,6 +6,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from itertools import zip_longest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -19,6 +20,8 @@ SAME_STORY = 0.30    # similarity needed to merge two articles into one story
 
 TOPICS = {"world": "World", "politics": "US politics", "tech": "Tech & business",
           "ai": "AI research", "economy": "Economy", "sports": "Sports"}
+
+PAPERS = "Hugging Face Papers"
 
 # outlet, lean (left/center/right, None = unrated), topic, max age in hours, url
 # Leans are rough outlet-level labels, not ratings of each article. Edit freely.
@@ -52,7 +55,7 @@ FEEDS = [
     ("MarketWatch / WSJ Markets", "center", "economy", 72, "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
     ("New York Times", "left", "economy", 72, "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"),
     ("Federal Reserve", None, "economy", 240, "https://www.federalreserve.gov/feeds/press_all.xml"),
-    ("Hugging Face Papers", None, "ai", 240, "https://huggingface.co/api/daily_papers"),
+    (PAPERS, None, "ai", 240, "https://huggingface.co/api/daily_papers"),
     ("OpenAI", None, "ai", 240, "https://openai.com/news/rss.xml"),
     ("Google DeepMind", None, "ai", 240, "https://blog.google/technology/google-deepmind/rss/"),
     ("Google Research", None, "ai", 240, "https://research.google/blog/rss/"),
@@ -63,6 +66,9 @@ FEEDS = [
     ("BBC Sport", None, "sports", 48, "https://feeds.bbci.co.uk/sport/rss.xml"),
 ]
 PER_FEED = {"sports": 12}  # top stories only; feeds list their biggest first
+
+# Tech and business stories whose headline matches this are filed under AI research.
+AI_NEWS = re.compile(r"\b(AI|A\.I\.|AGI|LLMs?|OpenAI|ChatGPT|Anthropic|Claude|DeepMind|Gemini|Mistral|xAI|Grok|DeepSeek)\b")
 
 STOP = set("the a an and or but of to in on at for from by with as is are was were be been it its this that "
            "these those he she they his her their has have had will would can could not no new after before over "
@@ -133,7 +139,8 @@ def fetch(feed):
         now, out = time.time(), []
         for title, summary, link, ts in rows:
             if title and ts and link.startswith(("https://", "http://")) and now - ts < max_age * 3600:
-                out.append({"outlet": outlet, "lean": lean, "topic": topic, "title": clean(title, 40),
+                out.append({"outlet": outlet, "lean": lean,
+                            "topic": "ai" if topic == "tech" and AI_NEWS.search(title) else topic, "title": clean(title, 40),
                             "summary": clean(summary), "url": link, "time": min(ts, now)})
         articles[url] = out[:PER_FEED.get(topic, 40)]
         failed.discard(url)
@@ -216,6 +223,11 @@ def brief(all_stories, minutes, topics, lean="all", sort="trending"):
         lead = max(s["articles"], key=lambda a: (a["lean"] == lean, len(a["summary"])))
         cost = (len((lead["title"] + " " + lead["summary"]).split())) / WPM + PAUSE_MIN
         queues[s["topic"]].append({**s, "lead": lead, "cost": cost, "full": 0})
+
+    if "ai" in queues:  # alternate company and lab news with papers, or daily papers crowd the news out
+        papers = [s for s in queues["ai"] if s["lead"]["outlet"] == PAPERS]
+        labs = [s for s in queues["ai"] if s["lead"]["outlet"] != PAPERS]
+        queues["ai"] = [s for pair in zip_longest(labs, papers) for s in pair if s]
 
     # Each topic gets an equal share. Above 5 minutes, 60% of it goes to opening articles; the rest is summaries.
     share = minutes / max(1, len(topics)) * 0.6
@@ -354,6 +366,11 @@ def test():
         sizes.append(len(picks))
     assert sizes[2:] == sorted(sizes[2:]), sizes
     assert 13 <= len(brief(many, 15, list(TOPICS))) <= 18, "15 minutes should be about 15 stories"
+    ai = [{"topic": "ai", "articles": [art(o, None, "ai", f"{o} {i}")], "time": now, "score": 1.0}
+          for o in (PAPERS, "OpenAI") for i in range(20)]
+    outlets = [s["lead"]["outlet"] for s in brief(ai, 5, ["ai"])]
+    assert abs(outlets.count(PAPERS) - outlets.count("OpenAI")) <= 1, outlets
+    assert AI_NEWS.search("OpenAI ships a model") and not AI_NEWS.search("Airline said profits fell")
     assert clean("<p>Tom &amp; Jerry</p>") == "Tom & Jerry"
     assert when("Fri, 1 Jan 2027 12:40:37 EST") == when("2027-01-01T17:40:37Z")
     print("ok")
