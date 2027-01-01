@@ -1,0 +1,15 @@
+# Architecture
+
+Two files: `news.py` (collecting, ranking and the web server, standard library only) and `index.html` (the page).
+
+1. **Collect.** A background thread fetches every entry in `FEEDS` at startup and every 30 minutes. Articles are held in memory. A feed that fails keeps its last good articles and is named in the page footer.
+2. **Group.** `cluster` compares the words in headlines and summaries, giving rare words more weight, and merges articles about the same event. `SAME_STORY` sets how alike they must be.
+3. **Rank.** A story's trending score is the number of outlets covering it, halved for every 18 hours of age.
+4. **Budget.** `brief` takes the top stories from each topic in turn until the minutes run out. Above 5 minutes, about 60% of the time goes to full articles marked "worth opening". Each summary costs its reading time plus `PAUSE_MIN`.
+5. **Ask.** `ask` sends the current brief and the question to the `claude` command.
+
+## Safety
+
+- The server listens on 127.0.0.1 and rejects other Host headers. Questions must be sent as JSON, so other websites can't submit them.
+- Feed text is untrusted. The page inserts it as text, never HTML, and accepts only http and https links.
+- Claude runs with no tools, settings or plugins, so text in a news story can't make it act.
