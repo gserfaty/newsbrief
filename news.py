@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 PORT = 8765
 REFRESH_MINUTES = 30
 WPM = 230            # your reading speed
-PAUSE_MIN = 0.15     # thinking time per story; raise it to see fewer stories
+PAUSE_MIN = 0.29     # thinking time per story; raise it to see fewer stories
 FULL_READ_MIN = 4    # ponytail: flat guess per full article, fetch real word counts if it feels off
 SAME_STORY = 0.30    # similarity needed to merge two articles into one story
 
@@ -353,6 +353,7 @@ def test():
         assert {s["topic"] for s in picks} == set(TOPICS), m
         sizes.append(len(picks))
     assert sizes == sorted(sizes), sizes
+    assert 13 <= len(brief(many, 15, list(TOPICS))) <= 17, "15 minutes should be about 15 stories"
     assert clean("<p>Tom &amp; Jerry</p>") == "Tom & Jerry"
     assert when("Fri, 1 Jan 2027 12:40:37 EST") == when("2027-01-01T17:40:37Z")
     print("ok")
