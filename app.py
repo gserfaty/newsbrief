@@ -25,6 +25,9 @@ def collect():
     return news.stories, news.updated, news.failed_outlets()
 
 
+# A key saved in Streamlit's secrets becomes an environment variable, which news.py reads.
+st.secrets.load_if_toml_exists()
+
 page = components.declare_component("brief", path=str(Path(__file__).with_name("web")))
 
 # The page sends the reader's choices; the script reruns and sends back the matching brief.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 20:14 EST
+
+- On phones, the filters sit in a bar at the bottom of the screen.
+- Reading times are labeled "Time to read" and every choice says "min".
+- AI research is now AI news & research: AI stories from every non-sports feed, plus eight more AI sources.
+- New topic: Trending on X, through X's official API. It stays empty until an API key is added.
+- Breaking news ranks higher, and coverage of one big event is grouped far better.
+
 ## 2027-01-01 17:18 EST
 
 - Fixed: longer briefs could not be scrolled on Streamlit, which hid AI research, Economy and Sports.

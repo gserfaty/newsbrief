@@ -6,7 +6,7 @@
 <style>
 :root { color-scheme: light; --ink: #15181d; --soft: #5b626d; --line: #e1e4e9; --accent: #1746d1;
   --left: #1f5fae; --center: #636a75; --right: #b3372f; --unrated: #15181d;
-  --world: #1746d1; --politics: #8a2c9c; --tech: #00707a; --ai: #b24300; --economy: #22713a; --sports: #b0184a; }
+  --world: #1746d1; --politics: #8a2c9c; --tech: #00707a; --ai: #b24300; --economy: #22713a; --sports: #b0184a; --x: #15181d; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: var(--ink); font: 14px/1.4 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
@@ -29,12 +29,16 @@ button:disabled { opacity: .55; cursor: default; }
 #bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
 h1 { font-size: 17px; font-weight: 600; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#reading { display: flex; align-items: center; gap: 8px; }
+#reading legend { float: left; padding: 0; font-weight: 600; }
+#filters { display: contents; }
 #times { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 #times label { position: relative; }
 #times input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-#times span { display: block; min-width: 38px; padding: 6px 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+#times span { display: block; padding: 6px 9px; white-space: nowrap; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 #times input:checked + span { background: var(--accent); color: #fff; }
 #times input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -3px; }
+#filters select { width: 128px; text-overflow: ellipsis; }
 #topicmenu { position: relative; }
 #topicmenu summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
 #topicmenu summary::-webkit-details-marker { display: none; }
@@ -56,6 +60,11 @@ article p { color: #353b45; margin: 2px 0; display: -webkit-box; -webkit-box-ori
 .lead p { -webkit-line-clamp: 4; margin: 4px 0; }
 .brisk article:not(.lead) p { display: none; }  /* longer briefs: headlines only below the lead */
 .open { color: var(--t); font-weight: 600; }
+/* posts are short, so X runs across the page */
+.posts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
+.posts h2 { grid-column: 1 / -1; margin: 0; }
+.posts article, .posts article + article { border: 0; margin: 0; padding: 6px 0; }
+.posts .lead h3 { font-size: 14.5px; line-height: 1.3; }
 /* trending and newest: one flat list across the page */
 main.flat article { border-top: 3px solid var(--t); margin-top: 14px; padding: 8px 0 4px; }
 .flat .name { color: var(--t); font-weight: 600; }
@@ -74,11 +83,17 @@ dialog .primary { display: inline-block; border-radius: 6px; padding: 8px 14px; 
 #ask textarea { display: block; width: 100%; resize: vertical; margin-top: 6px; font-size: 16px; }
 #answer { white-space: pre-wrap; }
 
-@media (max-width: 980px) { main { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 980px) { main, .posts { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) {
-  main { grid-template-columns: 1fr; }
+  main, .posts { grid-template-columns: 1fr; }
   #bar { position: static; }
-  #times { order: -1; width: 100%; } #times label { flex: 1; } #times span, #bar select, #topicmenu summary, #bar button { padding-block: 9px; }
+  #reading { display: block; width: 100%; } #reading legend { float: none; margin-bottom: 6px; font-size: 16px; }
+  #times label { flex: 1; } #times span { padding: 10px 0; font-size: 13.5px; }
+  /* filters stay within thumb reach at the bottom */
+  #filters { position: fixed; inset: auto 0 0; z-index: 2; display: flex; gap: 6px; padding: 8px 10px; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -2px 10px #15181d14; }
+  #filters > * { flex: 1 1 0; min-width: 0; } #filters select, #filters summary, #filters button { width: 100%; padding: 11px 8px; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  #topicmenu fieldset { top: auto; bottom: calc(100% + 6px); } #topicmenu label { padding-block: 10px; }
+  body { padding-bottom: 64px; }
   h1 { display: none; } #status { margin-left: 0; }
   article h3 a { display: block; padding: 3px 0; }
 }
@@ -86,7 +101,8 @@ dialog .primary { display: inline-block; border-radius: 6px; padding: 8px 14px; 
 
 <form id="bar">
   <h1>News brief</h1>
-  <fieldset id="times" aria-label="Minutes to read"></fieldset>
+  <fieldset id="reading"><legend>Time to read</legend><div id="times"></div></fieldset>
+  <div id="filters">
   <details id="topicmenu"><summary>Topics</summary><fieldset aria-label="Topics"></fieldset></details>
   <select name="sort" aria-label="Organize by">
     <option value="topic">By topic</option><option value="trending">By trending</option>
@@ -95,6 +111,7 @@ dialog .primary { display: inline-block; border-radius: 6px; padding: 8px 14px; 
     <option value="all">All outlets</option><option value="left">Left outlets</option><option value="center">Center outlets</option>
     <option value="right">Right outlets</option><option value="both">Left and right both</option></select>
   <button type="button" id="askopen">Ask Claude</button>
+  </div>
   <button type="button" id="fresh" class="primary" hidden>Show newer stories</button>
   <span id="status" class="soft" role="status"></span>
 </form>
@@ -112,7 +129,7 @@ dialog .primary { display: inline-block; border-radius: 6px; padding: 8px 14px; 
 
 <script>
 const $ = s => document.querySelector(s);
-const TOPICS = {world: "World", politics: "US politics", tech: "Tech & business", ai: "AI research", economy: "Economy", sports: "Sports"};
+const TOPICS = {world: "World", politics: "US politics", tech: "Tech & business", ai: "AI news & research", economy: "Economy", sports: "Sports", x: "Trending on X"};
 const SIDES = {left: "Left", center: "Center", right: "Right", null: "Not rated"};
 const form = $("#bar");
 let shown = 0, request = 0;
@@ -124,9 +141,9 @@ function tint(e, color) { e.style.setProperty("--t", `var(--${color})`); return 
 let saved = {};
 try { saved = JSON.parse(localStorage.board || "{}"); } catch {}
 for (const m of [5, 10, 15, 30, 45, 60])
-  $("#times").append(el("label", {}, el("input", {type: "radio", name: "minutes", value: m, ariaLabel: m + " minutes", checked: m == (saved.minutes || 15)}), el("span", {textContent: m})));
+  $("#times").append(el("label", {}, el("input", {type: "radio", name: "minutes", value: m, ariaLabel: m + " minutes", checked: m == (saved.minutes || 15)}), el("span", {textContent: m + " min"})));
 for (const [id, name] of Object.entries(TOPICS))
-  $("#topicmenu fieldset").append(el("label", {}, el("input", {type: "checkbox", name: "topics", value: id, checked: saved.topics == null || saved.topics.split(",").includes(id)}), name));
+  $("#topicmenu fieldset").append(el("label", {}, el("input", {type: "checkbox", name: "topics", value: id, checked: !saved.off?.includes(id)}), name));
 if (saved.sort) form.sort.value = saved.sort;
 if (saved.lean) form.lean.value = saved.lean;
 
@@ -175,6 +192,7 @@ function meta(s, topic) {
   m.append(a.outlet);
   if (a.lean) m.append(" (", side(a.lean), ")");
   if (s.articles.length > 1) m.append(` +${s.articles.length - 1} more`);
+  if (a.likes) m.append(` · ${a.likes.toLocaleString("en-US", {notation: "compact"})} likes`);
   m.append(" · ", ago(a.time));
   return m;
 }
@@ -188,29 +206,30 @@ function card(s, lead, topic) {
 function openStory(s) {
   const sides = el("div", {className: "sides"});
   for (const k of ["left", "center", "right", null]) {
-    const arts = s.articles.filter(a => a.lean === k);
+    const arts = s.topic === "x" ? [] : s.articles.filter(a => a.lean === k);
     if (!arts.length && (k === null || !s.articles.some(a => a.lean))) continue;
     sides.append(el("div", {}, el("h4", {className: k || "", textContent: SIDES[k]}), el("ul", {}, ...(arts.length
       ? arts.map(a => el("li", {}, el("div", {className: "soft", textContent: a.outlet}), outbound(a, a.title)))
       : [el("li", {className: "soft", textContent: "No coverage found in these feeds"})]))));
   }
   $("#story div").replaceChildren(tint(meta(s, true), s.topic), el("h2", {id: "storytitle", textContent: s.lead.title}),
-    el("p", {textContent: s.lead.summary}), outbound(s.lead, "Read at " + s.lead.outlet, "primary"), sides);
+    el("p", {textContent: s.lead.summary}), outbound(s.lead, s.topic === "x" ? "View on X" : "Read at " + s.lead.outlet, "primary"), sides);
   $("#story").showModal();
   $("#story").scrollTop = 0;
 }
 
-function section(name, color, stories, topic) {
+function section(name, color, stories, topic, empty = "No stories match right now.") {
   const sorted = [...stories].sort((a, b) => !!b.full - !!a.full);  // the one to open leads
-  return tint(el("section", {}, el("h2", {}, name, el("span", {className: "soft", textContent: stories.length ? `${count(stories.length)}, ${halves(stories)}` : ""})),
-    ...(stories.length ? sorted.map((s, i) => card(s, !i, topic)) : [el("p", {className: "soft", textContent: "No stories match right now."})])), color);
+  return tint(el("section", {className: color === "x" ? "posts" : ""}, el("h2", {}, name, el("span", {className: "soft", textContent: stories.length ? `${color === "x" ? stories.length + " posts" : count(stories.length)}, ${halves(stories)}` : ""})),
+    ...(stories.length ? sorted.map((s, i) => card(s, !i, topic)) : [el("p", {className: "soft", textContent: empty})])), color);
 }
 
 async function load() {
   const mine = ++request, c = choices(), main = $("main");
-  try { localStorage.board = JSON.stringify(c); } catch {}
+  // saves what is off, so topics added later start on
+  try { localStorage.board = JSON.stringify({...c, off: Object.keys(TOPICS).filter(t => !c.topics.split(",").includes(t))}); } catch {}
   const picked = c.topics ? c.topics.split(",") : [];
-  $("#topicmenu summary").textContent = picked.length === 6 ? "All topics" : picked.length === 1 ? TOPICS[picked[0]] : `${picked.length} topics`;
+  $("#topicmenu summary").textContent = picked.length === Object.keys(TOPICS).length ? "All topics" : picked.length === 1 ? TOPICS[picked[0]] : `${picked.length} topics`;
   let d;
   try { d = await getBrief(); }
   catch { if (mine === request) $("#status").textContent = hosted ? "Couldn't load the news. Reload to try again." : "Can't reach the news server. Start it with python3 news.py, then reload."; return; }
@@ -225,7 +244,8 @@ async function load() {
   else if (flat) main.replaceChildren(...ss.map(s => card(s, s.full, true)));
   else if (c.sort === "lean") main.replaceChildren(...["left", "center", "right", null].map(k => [k, ss.filter(s => s.lead.lean === k)])
     .filter(([, x]) => x.length).map(([k, x]) => section(SIDES[k], k || "unrated", x, true)));
-  else main.replaceChildren(...picked.map(t => section(TOPICS[t], t, ss.filter(s => s.topic === t))));
+  else main.replaceChildren(...picked.map(t => section(TOPICS[t], t, ss.filter(s => s.topic === t), false,
+    t === "x" && d.x === "off" ? "Not connected yet. Add an X API key to see trending posts here." : t === "x" && d.x === "error" ? "X isn't responding right now." : undefined)));
   $("#foot").textContent = `Collected from ${d.feeds} feeds every 30 minutes. Leanings are rough labels for each outlet, not for each article.`
     + (d.failed.length ? ` Not responding right now: ${d.failed.join(", ")}.` : "");
 }
