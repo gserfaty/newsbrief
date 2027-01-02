@@ -1,0 +1,5 @@
+<!-- the topic board: a headline and two columns -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#ffffff" android:pathData="M34,36h40v8h-40z M34,51h18v5h-18z M56,51h18v5h-18z M34,60h18v5h-18z M56,60h18v5h-18z M34,69h18v5h-18z M56,69h11v5h-11z" />
+</vector>

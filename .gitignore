@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 layout-ideas.html
 .streamlit/secrets.toml
+.signing/
+android/out/

@@ -1,0 +1,62 @@
+name: Android app
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the app as a release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+          VERSION: ${{ github.run_number }}
+        run: |
+          export KEY_FILE="$RUNNER_TEMP/key.p12"
+          echo "$KEY" | base64 -d > "$KEY_FILE"
+          android/build.sh
+          rm "$KEY_FILE"
+      - name: Try it on an emulator
+        timeout-minutes: 15
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-35;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator "$image" > /dev/null
+          echo no | avdmanager create avd -n phone -k "$image" -d pixel_6
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /dev/null 2>&1 &
+          adb wait-for-device
+          timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          sleep 15
+          android/try.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app
+          path: |
+            android/out/serfaty-news.apk
+            android/out/*.png
+            android/out/*.txt
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: app}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "android-v${{ github.run_number }}" serfaty-news.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Serfaty News for Android 1.${{ github.run_number }}" --notes "Open serfaty-news.apk on an Android phone (Android 8 or newer) and allow the install when asked."

@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.gserfaty.newsbrief">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="Serfaty News" android:icon="@mipmap/icon" android:theme="@style/App"
+        android:allowBackup="false" android:usesCleartextTraffic="false">
+        <!-- configChanges: turning the phone doesn't reload the page -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

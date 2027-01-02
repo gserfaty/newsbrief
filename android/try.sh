@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs the app on a connected phone or emulator and saves screenshots to out/.
+set -euo pipefail
+cd "$(dirname "$0")"
+app=io.github.gserfaty.newsbrief
+shot() { adb exec-out screencap -p > "out/$1.png"; }
+front() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' || true; }
+adb install -r out/serfaty-news.apk
+adb logcat -c
+adb shell am start -W -n $app/.MainActivity
+sleep 50; shot 1-home; front
+size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
+adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*3/10)) 400; sleep 2; shot 2-scrolled
+adb shell input swipe $((w/2)) $((h*3/10)) $((w/2)) $((h*9/10)) 400; sleep 2
+adb shell input tap $((w/3)) $((h*26/100)); sleep 3; shot 3-story
+adb shell input keyevent BACK; sleep 2; shot 4-after-back; front | tee out/after-back.txt
+grep -q $app out/after-back.txt
+adb logcat -d -s AndroidRuntime:E | tee out/crashes.txt
+! grep -q $app out/crashes.txt
