@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Message;
+import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -47,7 +48,9 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) view.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
+                if (!request.isForMainFrame()) return;
+                Log.w("NewsBrief", "page failed: " + error.getErrorCode() + " " + error.getDescription() + " " + request.getUrl().getHost());
+                view.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {

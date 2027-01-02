@@ -5,10 +5,13 @@ cd "$(dirname "$0")"
 app=io.github.gserfaty.newsbrief
 shot() { adb exec-out screencap -p > "out/$1.png"; }
 front() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' || true; }
+timeout 60 sh -c 'until adb shell ping -c1 -W2 serfatynews.streamlit.app >/dev/null 2>&1 || adb shell dumpsys connectivity | grep -q "VALIDATED"; do sleep 2; done'
 adb install -r out/serfaty-news.apk
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
-sleep 50; shot 1-home; front
+sleep 45; shot 1-home; front
+adb logcat -d | grep -E "NewsBrief|chromium|AndroidRuntime" > out/log.txt || true
+if grep "page failed" out/log.txt; then exit 1; fi
 size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
 adb shell input swipe $((w/2)) $((h*7/10)) $((w/2)) $((h*3/10)) 400; sleep 2; shot 2-scrolled
 adb shell input swipe $((w/2)) $((h*3/10)) $((w/2)) $((h*9/10)) 400; sleep 2
@@ -16,4 +19,4 @@ adb shell input tap $((w/3)) $((h*26/100)); sleep 3; shot 3-story
 adb shell input keyevent BACK; sleep 2; shot 4-after-back; front | tee out/after-back.txt
 grep -q $app out/after-back.txt
 adb logcat -d -s AndroidRuntime:E | tee out/crashes.txt
-! grep -q $app out/crashes.txt
+if grep -q $app out/crashes.txt; then exit 1; fi

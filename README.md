@@ -34,6 +34,12 @@ To run that version on your computer first:
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/streamlit run app.py
 ```
 
+## Android app
+
+Download it from the [latest release](https://github.com/gserfaty/newsbrief/releases/latest/download/serfaty-news.apk) and open it on a phone with Android 8 or newer. iPhones can't install shared app files, so use Add to Home Screen there.
+
+The app shows the hosted brief, so changes to the brief reach it without an update. To publish a new version of the app itself, run the **Android app** workflow on GitHub with **publish** checked.
+
 ## Connect X
 
 Trending on X uses X's official API, which charges per post. X bans scraping, so there is no free route.

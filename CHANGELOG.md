@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 21:08 EST
+
+- Android app that opens the news brief full screen, built, tested on an emulator and published by GitHub Actions.
+
 ## 2027-01-01 20:18 EST
 
 - ESPN and NPR work on Streamlit: ESPN through its news API for six leagues, NPR through the member station KOSU.

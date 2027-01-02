@@ -3,6 +3,7 @@
 - `news.py`: collecting, ranking and the local web server, standard library only
 - `web/index.html`: the page
 - `app.py`: the same page on Streamlit
+- `android/`: an app that shows the Streamlit page in a web view and opens articles in the browser. `build.sh` uses the plain SDK tools, `try.sh` checks it on an emulator, and the signing key is a GitHub secret.
 
 On Streamlit, the page is a custom component. It sends your choices to `app.py`, which reruns and sends back the brief with the same request id. One collection is cached for 30 minutes and shared by all visitors, and refreshes on the next visit after that. Only the `web` folder is served to browsers. Streamlit turns off scrolling for the frame, so the page's body scrolls itself there.
 
