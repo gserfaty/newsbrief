@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 20:18 EST
+
+- ESPN and NPR work on Streamlit: ESPN through its news API for six leagues, NPR through the member station KOSU.
+- The page footer says why a feed isn't responding.
+
 ## 2027-01-01 20:14 EST
 
 - On phones, the filters sit in a bar at the bottom of the screen.

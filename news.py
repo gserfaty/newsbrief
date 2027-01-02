@@ -32,16 +32,17 @@ TOPICS = {"world": "World", "politics": "US politics", "tech": "Tech & business"
 PAPERS = "Hugging Face Papers"
 
 # outlet, lean (left/center/right, None = unrated), topic, max age in hours, url
+# NPR and ESPN's own RSS feeds refuse cloud servers, so NPR comes from a member station and ESPN from its news API.
 # Leans are rough outlet-level labels, not ratings of each article. Edit freely.
 FEEDS = [
     ("BBC", "center", "world", 48, "https://feeds.bbci.co.uk/news/world/rss.xml"),
     ("Al Jazeera", "left", "world", 48, "https://www.aljazeera.com/xml/rss/all.xml"),
     ("DW", "center", "world", 48, "https://rss.dw.com/rdf/rss-en-world"),
     ("The Guardian", "left", "world", 48, "https://www.theguardian.com/world/rss"),
-    ("NPR", "left", "world", 48, "https://feeds.npr.org/1004/rss.xml"),
+    ("NPR via KOSU", "left", "world", 48, "https://www.kosu.org/npr-news.rss"),
     ("New York Times", "left", "world", 48, "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"),
     ("Fox News", "right", "world", 48, "https://moxie.foxnews.com/google-publisher/world.xml"),
-    ("NPR", "left", "politics", 48, "https://feeds.npr.org/1014/rss.xml"),
+    ("NPR via KOSU", "left", "politics", 48, "https://www.kosu.org/politics.rss"),
     ("The Guardian", "left", "politics", 48, "https://www.theguardian.com/us-news/us-politics/rss"),
     ("Politico", "left", "politics", 48, "https://rss.politico.com/politics-news.xml"),
     ("The Hill", "center", "politics", 48, "https://thehill.com/homenews/feed/"),
@@ -79,7 +80,8 @@ FEEDS = [
     ("METR", None, "ai", 336, "https://metr.org/feed.xml"),
     ("Epoch AI", None, "ai", 336, "https://epochai.substack.com/feed"),
     ("CNBC", "center", "tech", 48, "https://www.cnbc.com/id/19854910/device/rss/rss.html"),
-    ("ESPN", None, "sports", 48, "https://www.espn.com/espn/rss/news"),
+    *(("ESPN", None, "sports", 48, f"https://site.api.espn.com/apis/site/v2/sports/{league}/news") for league in
+      ("football/nfl", "football/college-football", "basketball/nba", "basketball/mens-college-basketball", "baseball/mlb", "hockey/nhl")),
     ("BBC Sport", None, "sports", 48, "https://feeds.bbci.co.uk/sport/rss.xml"),
 ]
 PER_FEED = {"sports": 12}  # top stories only; feeds list their biggest first
@@ -125,12 +127,17 @@ def when(text):
 
 
 def parse_feed(data, url):
-    """Yield (title, summary, link, timestamp) from RSS, RDF, Atom or the papers API."""
+    """Yield (title, summary, link, timestamp) from RSS, RDF, Atom, the papers API or ESPN's."""
     if "daily_papers" in url:
         papers = sorted(json.loads(data), key=lambda p: -p["paper"].get("upvotes", 0))
         for p in papers[:25]:
             yield (p["title"], p["paper"].get("summary", ""),
                    "https://huggingface.co/papers/" + p["paper"]["id"], when(p["publishedAt"]))
+        return
+    if "api.espn.com" in url:
+        for a in json.loads(data)["articles"]:
+            if a.get("type") != "Media" and not a.get("premium"):  # skip video clips and paywalled stories
+                yield a["headline"], a.get("description", ""), a["links"]["web"]["href"], when(a["published"])
         return
     for el in ET.fromstring(data.strip()).iter():
         if el.tag.split("}")[-1] not in ("item", "entry"):

@@ -20,7 +20,7 @@ iframe { display: block; height: 100vh !important; height: 100dvh !important; }
 
 @st.cache_data(ttl=news.REFRESH_MINUTES * 60, show_spinner=False)
 def collect():
-    """Collect the news: one copy shared by every visitor, refreshed on the first visit after it expires."""
+    """Collect all the news: one copy shared by every visitor, refreshed on the first visit after it expires."""
     news.refresh()
     return news.stories, news.updated, news.failed_outlets()
 
