@@ -94,7 +94,7 @@ STOP = set("the a an and or but of to in on at for from by with as is are was we
            "into about more than who what when how why says said say amid out up you your we our us".split())
 
 articles = {}   # feed url -> list of articles; a failed feed keeps its last good list
-failed = set()
+failed = {}     # feed url -> why it failed
 stories = []
 updated = 0
 x_posts, x_tried, x_state = [], 0, "off"   # state: off (no key), on, or error
@@ -164,9 +164,10 @@ def fetch(feed):
                             "topic": "ai" if topic != "sports" and AI_NEWS.search(title) else topic, "title": clean(title, 40),
                             "summary": clean(summary), "url": link, "time": min(ts, now)})
         articles[url] = out[:PER_FEED.get(topic, 40)]
-        failed.discard(url)
+        failed.pop(url, None)
     except Exception as e:
-        failed.add(url)
+        failed[url] = f"error {e.code}" if isinstance(e, urllib.error.HTTPError) else \
+            "timed out" if "timed out" in str(e) else type(e).__name__
         print(f"feed failed: {outlet} {url}: {e!r}", file=sys.stderr)
 
 
@@ -382,7 +383,7 @@ def choices(q):
 
 
 def failed_outlets():
-    return sorted({f[0] for f in FEEDS if f[4] in failed} | ({"X"} if x_state == "error" else set()))
+    return sorted({f"{f[0]} ({failed[f[4]]})" for f in FEEDS if f[4] in failed} | ({"X"} if x_state == "error" else set()))
 
 
 def payload(all_stories, when_updated, failures, args):
